@@ -1,0 +1,87 @@
+<mujoco model="cartpole_swingup">
+
+    <option timestep="0.002" gravity="0 0 -9.81"/>
+
+    <visual>
+        <global azimuth="90" elevation="-20"/>
+    </visual>
+
+    <default>
+        <joint damping="0.01" armature="0.001"/>
+        <geom friction="0.8 0.1 0.1" contype="0" conaffinity="0"/>
+    </default>
+
+    <worldbody>
+        <!-- 灯光 -->
+        <light pos="0 0 3" dir="0 0 -1"/>
+
+        <!-- 地面 -->
+        <geom name="floor"
+              type="plane"
+              pos="0 0 0"
+              size="4 2 0.1"
+              rgba="0.85 0.85 0.85 1"/>
+
+        <!-- 轨道，仅用于显示 -->
+        <geom name="rail"
+              type="box"
+              pos="0 0 0.88"
+              size="2.5 0.025 0.025"
+              rgba="0.2 0.2 0.2 1"/>
+
+        <!-- 小车 -->
+        <body name="cart" pos="0 0 1.00">
+
+            <!-- 小车只能沿 x 方向滑动 -->
+            <joint name="cart_slide"
+                   type="slide"
+                   axis="1 0 0"
+                   limited="true"
+                   range="-3.6 3.6"
+                   damping="0.05"/>
+
+            <!-- 小车主体 -->
+            <geom name="cart_geom"
+                  type="box"
+                  size="0.18 0.12 0.08"
+                  mass="1.0"
+                  rgba="0.2 0.5 0.9 1"/>
+
+            <!-- 摆杆，铰接在小车上方 -->
+            <body name="pole" pos="0 0 0.10">
+
+                <!-- 摆杆绕 y 轴转动 -->
+                <joint name="pole_hinge"
+                       type="hinge"
+                       axis="0 1 0"
+                       damping="0.005"/>
+
+                <!-- theta = 0 时，摆杆自然向下 -->
+                <geom name="pole_geom"
+                      type="capsule"
+                      fromto="0 0 0 0 0 -0.8"
+                      size="0.025"
+                      mass="0.1"
+                      rgba="0.9 0.3 0.2 1"/>
+
+                <!-- 摆杆末端小球，方便观察 -->
+                <geom name="pole_tip"
+                      type="sphere"
+                      pos="0 0 -0.8"
+                      size="0.06"
+                      mass="0.1"
+                      rgba="0.95 0.2 0.1 1"/>
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <!-- 控制小车水平推力，而不是直接控制摆杆 -->
+        <motor name="cart_motor"
+               joint="cart_slide"
+               gear="1"
+               ctrllimited="true"
+               ctrlrange="-40 40"/>
+    </actuator>
+
+</mujoco>

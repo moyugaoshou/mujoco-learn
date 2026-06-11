@@ -1,0 +1,30 @@
+单摆垂直向上(swing-up)
+
+目标角度target_angle = np.pi，但误差不能直接写theta - np.pi，而是要归一化到[-pi,pi]:angle_error = self._angle_normalize(theta - np.pi)
+
+def _angle_normalize(self, x):
+    return ((x + np.pi) % (2 * np.pi)) - np.pi
+
+总奖励 = 倒立接近奖励 - 角度误差惩罚 - 角速度惩罚 - 动作能耗惩罚 + 顶部区域额外奖励 + 稳定倒立额外奖励
+dt = self.model.opt.timestep
+angle_error = self._angle_normalize(theta - np.pi)
+upright_score = (np.cos(angle_error) + 1.0) / 2.0
+reward = 0.0
+# 1. 越接近倒立，奖励越高
+reward += 2.0 * upright_score
+# 2. 角度误差惩罚
+reward -= 0.5 * angle_error ** 2
+# 3. 角速度惩罚，防止高速甩过顶部
+reward -= 0.03 * theta_dot ** 2
+# 4. 动作惩罚，避免控制过猛
+reward -= 0.0002 * float(action[0]) ** 2
+# 5. 接近顶部区域，额外奖励
+if abs(angle_error) < 0.3:
+    reward += 2.0
+# 6. 接近顶部且角速度较小，额外奖励
+if abs(angle_error) < 0.2 and abs(theta_dot) < 0.5:
+    reward += 5.0
+# 7. 乘以 dt，控制奖励尺度
+reward = reward * dt
+
+总结：PPO和TD3算法好调，SAC最麻烦还跑的最慢，效果还没其他两个理想
